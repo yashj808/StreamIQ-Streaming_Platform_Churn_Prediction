@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# ML/Data artifacts
+artifacts/
+*.pkl
+*.json
+*.png
+
+# Data files (usually large or dynamic)
+streaming_user_analytics.csv
+
+# Streamlit
+.streamlit/
