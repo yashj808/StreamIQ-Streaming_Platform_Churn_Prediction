@@ -14,7 +14,7 @@ from sklearn.metrics import (
     accuracy_score, classification_report,
     ConfusionMatrixDisplay, roc_curve, auc, f1_score
 )
-from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
+from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score, RandomizedSearchCV
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MinMaxScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
@@ -176,12 +176,6 @@ def build_pipeline(df: pd.DataFrame):
     # ── XGBoost — handles imbalance natively via scale_pos_weight ─────────────
     # No SMOTE needed; XGBoost's built-in weighting is cleaner for sparse signals.
     xgb = XGBClassifier(
-        n_estimators      = 600,
-        max_depth         = 5,
-        learning_rate     = 0.04,
-        subsample         = 0.8,
-        colsample_bytree  = 0.8,
-        min_child_weight  = 10,
         scale_pos_weight  = spw,       # handles 83/17 imbalance
         use_label_encoder = False,
         eval_metric       = "logloss",
@@ -194,16 +188,33 @@ def build_pipeline(df: pd.DataFrame):
         ("model",        xgb),
     ])
 
-    # ── 5-fold cross-validation for honest AUC estimate ──────────────────────
-    print("\nRunning 5-fold cross-validation…")
-    cv_auc = cross_val_score(
-        model, X_train, y_train,
-        cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=42),
-        scoring="roc_auc", n_jobs=1,
-    )
-    print(f"CV AUC: {cv_auc.mean():.4f} ± {cv_auc.std():.4f}")
+    # ── Hyperparameter Tuning ─────────────────────────────────────────────────
+    param_dist = {
+        "model__n_estimators":     [100, 300, 600, 1000],
+        "model__max_depth":        [3, 5, 8, 12],
+        "model__learning_rate":    [0.01, 0.05, 0.1, 0.2],
+        "model__subsample":        [0.6, 0.8, 1.0],
+        "model__colsample_bytree": [0.6, 0.8, 1.0],
+        "model__min_child_weight": [1, 5, 10],
+    }
 
-    model.fit(X_train, y_train)
+    print("\nRunning RandomizedSearchCV (optimizing for Accuracy)…")
+    search = RandomizedSearchCV(
+        model,
+        param_distributions = param_dist,
+        n_iter              = 20,
+        scoring             = "accuracy",
+        cv                  = StratifiedKFold(n_splits=3, shuffle=True, random_state=42),
+        verbose             = 1,
+        random_state        = 42,
+        n_jobs              = -1,
+    )
+
+    search.fit(X_train, y_train)
+    print(f"Best parameters: {search.best_params_}")
+    print(f"Best CV Accuracy: {search.best_score_:.4f}")
+
+    model = search.best_estimator_
 
     # ── Threshold tuning on held-out test set ─────────────────────────────────
     proba     = model.predict_proba(X_test)[:, 1]
