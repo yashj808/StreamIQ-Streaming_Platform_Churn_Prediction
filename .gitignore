@@ -12,18 +12,14 @@ venv/
 .venv/
 env/
 
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
+# ML/Data artifacts
+artifacts/
+*.pkl
+*.json
+*.png
 
-# Environment / secrets
-.env
-.env.*
+# Data files (usually large or dynamic)
+streaming_user_analytics.csv
 
-# Logs
-*.log
-
-# Streamlit cache (local only, not config)
-.streamlit/secrets.toml
+# Streamlit
+.streamlit/
