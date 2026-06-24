@@ -100,3 +100,54 @@ location / {
 }
 ```
 
+---
+
+## 📁 Project Structure
+
+```
+StreamIQ/
+├── app.py                          # Streamlit dashboard (642 lines)
+├── train_model.py                  # XGBoost training pipeline with hyperparameter tuning
+├── predict.py                      # Inference service with feature engineering
+├── analyze_data.py                 # Exploratory data analysis script
+├── requirements.txt                # Pinned Python dependencies
+├── Dockerfile                      # Production container with healthcheck
+├── .dockerignore                   # Docker build exclusions
+├── .streamlit/
+│   └── config.toml                 # Streamlit server & theme configuration
+├── artifacts/
+│   ├── model.pkl                   # Trained XGBoost pipeline
+│   ├── metrics.json                # Model performance metrics & feature list
+│   ├── chart_roc.png               # ROC curve
+│   ├── chart_cm.png                # Confusion matrix
+│   ├── chart_fi.png                # Feature importance (top 20)
+│   └── chart[1-5].png              # Exploratory analytics charts
+└── streaming_user_analytics.csv    # Dataset (~1.5 MB, 15K+ records)
+```
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend:** Streamlit, Matplotlib, Seaborn
+- **ML:** XGBoost, Scikit-learn (MinMaxScaler, OneHotEncoder, RandomizedSearchCV)
+- **Data:** Pandas, NumPy
+- **Deployment:** Docker, Streamlit Cloud
+- **Font:** DM Sans + DM Mono (Google Fonts)
+
+---
+
+## 📊 Model Details
+
+| Metric | Value |
+|---|---|
+| Algorithm | XGBoost with `scale_pos_weight` for class imbalance |
+| Tuning | RandomizedSearchCV (20 iterations, 3-fold stratified CV) |
+| Threshold | Auto-tuned via F1 sweep (0.20–0.70) |
+| Features | 21 numeric + 8 categorical (29 after one-hot encoding) |
+
+---
+
+## 📄 License
+
+This project is for educational and demonstration purposes.
